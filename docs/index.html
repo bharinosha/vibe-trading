@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai image prompt builder — AI Image aspect-ratio &amp; prompt CLI</title>
+<meta name="description" content="Build sharper ai image prompts with the AI Image CLI: aspect-ratio presets (1:1, 16:9, 4:5, 9:16), a prompt structure linter and exportable prompt packs. Try the live builder.">
+<link rel="canonical" href="https://bharinosha.github.io/ai-image/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ai image prompt builder — AI Image aspect-ratio &amp; prompt CLI">
+<meta property="og:description" content="Aspect-ratio presets, prompt structure linter and exportable prompt packs for ai image generators.">
+<meta property="og:url" content="https://bharinosha.github.io/ai-image/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ai image prompt builder — AI Image aspect-ratio &amp; prompt CLI">
+<meta name="twitter:description" content="16:9 → 1344x768 | style: product photo | tokens: 42 — build ai image prompts in your terminal.">
+<meta name="theme-color" content="#120a12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AI Image","applicationCategory":"DesignApplication","operatingSystem":"Windows, macOS, Linux","description":"AI image toolkit: prompt builder, aspect-ratio presets and a prompt-quality checklist for AI image generators.","keywords":"ai image","url":"https://bharinosha.github.io/ai-image/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareVersion":"1.0","license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+  :root{
+    --bg:#120a12; --panel:#1a0f19; --panel-2:#221423; --line:#3a2238;
+    --pink:#ff5c9e; --lilac:#c79bff; --peach:#ffb38a; --text:#fdf1f6; --muted:#b896aa;
+    --mono:'Space Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:'Outfit',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+    background-image:radial-gradient(700px 480px at 12% 0%,rgba(255,92,158,.18),transparent 62%),radial-gradient(700px 480px at 92% 8%,rgba(199,155,255,.16),transparent 62%);}
+  a{color:inherit}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 26px}
+  /* header */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(18,10,18,.8);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .topbar .inner{max-width:1160px;margin:0 auto;padding:0 26px;height:64px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;text-decoration:none}
+  .brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 210deg,var(--pink),var(--lilac),var(--peach),var(--pink));display:inline-block;box-shadow:0 0 20px rgba(255,92,158,.5)}
+  .social{display:flex;gap:8px}
+  .social a,.social button{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;transition:.2s}
+  .social a:hover,.social button:hover{border-color:var(--pink);color:var(--pink)}
+  .social svg{display:block}
+  /* hero */
+  .hero{padding:60px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);border:1px solid rgba(255,92,158,.36);background:rgba(255,92,158,.08);border-radius:999px;padding:6px 13px}
+  h1{font-size:clamp(40px,5.4vw,68px);line-height:1.0;letter-spacing:-.04em;margin:18px 0 16px;font-weight:800}
+  h1 em{font-style:normal;background:linear-gradient(100deg,var(--pink),var(--lilac) 70%,var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:17.5px;max-width:50ch;margin:0 0 24px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 19px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;font-family:var(--sans)}
+  .btn-primary{background:linear-gradient(120deg,var(--pink),var(--lilac));color:#1c0a17}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,92,158,.28)}
+  .btn-ghost{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+  .term{background:#130a12;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.5)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .term-bar span{width:9px;height:9px;border-radius:50%;background:#47263f}.term-bar span:first-child{background:var(--pink)}
+  .term-bar em{margin-left:auto;font-family:var(--mono);font-size:11px;font-style:normal;color:var(--muted)}
+  .term pre{margin:0;padding:15px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.8;overflow-x:auto;color:#f3dcea}
+  .term .p{color:var(--pink)} .term .s{color:#ffd59e} .term .o{color:#957290}
+  .term-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .sample-line{margin-top:12px;font-family:var(--mono);font-size:12px;color:#ffd0e3;background:rgba(255,92,158,.08);border:1px dashed rgba(255,92,158,.35);border-radius:12px;padding:10px 13px;overflow-x:auto;white-space:nowrap}
+  .copy-btn{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--pink);background:rgba(255,92,158,.08);border:1px solid rgba(255,92,158,.32);border-radius:8px;padding:6px 10px;cursor:pointer;transition:.2s}
+  .copy-btn:hover{background:rgba(255,92,158,.18)}
+  /* hero art */
+  .hero-art{position:relative}
+  .art-frame{border-radius:26px;padding:14px;background:linear-gradient(150deg,rgba(255,92,158,.35),rgba(199,155,255,.2) 50%,rgba(255,179,138,.25));box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .art-canvas{aspect-ratio:16/9;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 20% 15%,#ff8fb8 0%,#b86ee8 42%,#2a1638 100%);display:flex;align-items:flex-end;padding:18px}
+  .art-canvas::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 80% at 72% 30%,rgba(255,255,255,.42),transparent 60%),linear-gradient(180deg,transparent 45%,rgba(18,10,18,.72))}
+  .art-canvas .art-txt{position:relative;z-index:1}
+  .art-canvas .art-txt b{display:block;font-size:21px;letter-spacing:-.02em}
+  .art-canvas .art-txt span{font-family:var(--mono);font-size:11px;color:#ffd9ea}
+  .art-chip{position:absolute;top:16px;left:16px;z-index:1;font-family:var(--mono);font-size:10.5px;padding:5px 9px;border-radius:999px;background:rgba(18,10,18,.6);border:1px solid rgba(255,255,255,.25);color:#fff}
+  .art-foot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .art-foot span{font-family:var(--mono);font-size:10.5px;color:#ffd0e3;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:6px 10px;border-radius:999px}
+  /* sections */
+  section{padding:68px 0}
+  .sec-head{text-align:center;max-width:680px;margin:0 auto 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin-bottom:8px}
+  h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.035em;line-height:1.05;margin:0 0 10px;font-weight:800}
+  .sec-head p{color:var(--muted);margin:0;font-size:15.5px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel),rgba(26,15,25,.55));border:1px solid var(--line);border-radius:22px;padding:24px;position:relative;overflow:hidden;transition:.25s}
+  .card::after{content:'';position:absolute;inset:-40% 55% 40% -40%;border-radius:50%;filter:blur(42px);opacity:.35;pointer-events:none}
+  .card:nth-child(1)::after{background:var(--pink)} .card:nth-child(2)::after{background:var(--lilac)} .card:nth-child(3)::after{background:var(--peach)}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,92,158,.5)}
+  .card .pill{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#1c0a17;background:linear-gradient(120deg,var(--pink),var(--lilac));border-radius:999px;padding:3px 9px;margin-bottom:14px}
+  .card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.02em}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  /* builder */
+  .builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .panel{background:linear-gradient(180deg,#1a0f19,#150c15);border:1px solid var(--line);border-radius:24px;padding:22px}
+  .panel h3{margin:0 0 16px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .panel h3 span{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input,.field select{width:100%;background:#120a12;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-family:var(--sans);font-size:14.5px;outline:none;transition:.2s}
+  .field input:focus,.field select:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,92,158,.12)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ratios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ratio{background:#120a12;border:1px solid var(--line);border-radius:12px;padding:11px 6px;cursor:pointer;text-align:center;color:var(--muted);font-family:var(--mono);font-size:11.5px;transition:.2s}
+  .ratio b{display:block;font-size:13px;color:var(--text);margin-bottom:2px}
+  .ratio:hover{border-color:rgba(255,92,158,.5)}
+  .ratio.on{border-color:var(--pink);background:rgba(255,92,158,.12);color:#ffd0e3}
+  .ratio.on b{color:var(--pink)}
+  .preview-canvas{margin:0 auto 14px;max-width:100%;border-radius:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.14);transition:aspect-ratio .3s}
+  .preview-canvas .pc-label{position:relative;z-index:1;font-family:var(--mono);font-size:11px;color:#fff;background:rgba(18,10,18,.55);border-radius:8px;padding:4px 8px;backdrop-filter:blur(6px)}
+  .preview-canvas .pc-dims{position:relative;z-index:1;font-family:var(--mono);font-size:11px;color:#fff;background:rgba(18,10,18,.55);border-radius:8px;padding:4px 8px;margin-left:auto;backdrop-filter:blur(6px)}
+  .prompt-box{background:#120a12;border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#ffe3ef;margin-bottom:12px;word-break:break-word}
+  .cli-line{font-family:var(--mono);font-size:11.5px;color:#ffd0e3;background:rgba(255,92,158,.08);border:1px solid rgba(255,92,158,.3);border-radius:10px;padding:9px 12px;margin-bottom:12px;overflow-x:auto;white-space:nowrap}
+  .checks{display:grid;gap:7px;margin-bottom:14px}
+  .check{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted)}
+  .check i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:10px;flex:0 0 18px;color:transparent}
+  .check.ok{color:var(--text)} .check.ok i{background:rgba(255,92,158,.16);border-color:var(--pink);color:var(--pink)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  /* eco */
+  .eco{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+  .eco-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .eco-head h3{margin:0;font-size:15.5px}
+  .eco-tools{display:flex;gap:8px}
+  .eco-tools input,.eco-tools select{background:#120a12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 10px;font-size:12.5px;outline:none}
+  .eco-tools input:focus,.eco-tools select:focus{border-color:var(--pink)}
+  .eco-row{display:grid;grid-template-columns:190px 1fr 96px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid #2a1a29;font-size:13.5px}
+  .eco-row:first-child{border-top:0}
+  .eco-name{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eco-bar{height:8px;border-radius:99px;background:#2a1a29;overflow:hidden}
+  .eco-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--lilac))}
+  .eco-stars{text-align:right;font-family:var(--mono);font-size:12px;color:#ffd0e3}
+  /* faq + footer */
+  .faq{display:grid;gap:11px;max-width:820px;margin:0 auto}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 20px}
+  details[open]{border-color:rgba(255,92,158,.42)}
+  summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';font-family:var(--mono);color:var(--pink)}
+  details[open] summary::after{content:'–'}
+  details p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:13px}
+  footer .inner{max-width:1160px;margin:0 auto;padding:0 26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  footer a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--pink)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:linear-gradient(120deg,var(--pink),var(--lilac));color:#1c0a17;font-family:var(--mono);font-size:12px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:920px){
+    .hero-grid{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .builder{grid-template-columns:1fr}
+  }
+  @media(max-width:560px){
+    .grid-2{grid-template-columns:1fr}
+    .ratios{grid-template-columns:repeat(2,1fr)}
+    .eco-row{grid-template-columns:120px 1fr 80px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="#top"><i></i>AI·Image</a>
+    <nav class="social" aria-label="Community links">
+      <a href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.94 4.3 18.6 20.1c-.25 1.1-.9 1.37-1.82.85l-5.03-3.7-2.43 2.34c-.27.27-.5.5-1.02.5l.36-5.14L18.1 6.4c.4-.36-.09-.56-.63-.2L6.6 13.3l-4.97-1.55c-1.08-.34-1.1-1.08.23-1.6L20.62 2.7c.9-.33 1.69.2 1.32 1.6z"/></svg>
+      </a>
+      <button type="button" class="discord" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Copy Discord username yyexee">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><title>Discord: yyexee (click to copy)</title><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="badge">AI Image · prompt builder CLI</span>
+          <h1>Build a better <em>ai image</em> prompt in seconds</h1>
+          <p class="lede">AI Image is a tiny toolkit for people who prompt image models all day: aspect-ratio presets that resolve to exact dimensions, a prompt-structure linter, and exportable prompt packs — straight from your terminal.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#demo">Open the prompt builder</a>
+            <a class="btn btn-ghost" href="https://github.com/bharinosha/ai-image" target="_blank" rel="noopener">Source on GitHub</a>
+          </div>
+          <div class="term" aria-label="Quick start terminal">
+            <div class="term-bar"><span></span><span></span><span></span><em>bash — ai-image</em></div>
+<pre><span class="p">$</span> git clone https://github.com/bharinosha/ai-image
+<span class="p">$</span> cd ai-image
+<span class="p">$</span> pip install -r requirements.txt
+<span class="p">$</span> python -m ai_image prompt --subject <span class="s">"product photo"</span> --ratio 16:9
+
+<span class="o"># sample output</span>
+16:9 → 1344x768 | style: product photo | tokens: 42</pre>
+            <div class="term-foot"><span>Quick start · 4 commands</span><button class="copy-btn" data-copy="git clone https://github.com/bharinosha/ai-image&#10;cd ai-image&#10;pip install -r requirements.txt&#10;python -m ai_image prompt --subject &quot;product photo&quot; --ratio 16:9">Copy</button></div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="art-frame">
+            <div class="art-canvas">
+              <span class="art-chip">16:9 · 1344 × 768</span>
+              <div class="art-txt"><b>product photo</b><span>soft studio light · 85mm macro · minimal</span></div>
+            </div>
+          </div>
+          <div class="art-foot">
+            <span>1:1 · 1024×1024</span><span>16:9 · 1344×768</span><span>4:5 · 1024×1280</span><span>9:16 · 768×1344</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">What it does</div>
+        <h2>Structure first, pixels later</h2>
+        <p>Everything the CLI prints is deterministic and copy-pasteable — no API calls, no image credits burned while you iterate on wording.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <span class="pill">Presets</span>
+          <h3>Aspect-ratio presets</h3>
+          <p>Four ratios — 1:1, 16:9, 4:5, 9:16 — each mapped to ready-to-use pixel dimensions for modern diffusion models.</p>
+        </article>
+        <article class="card">
+          <span class="pill">Linter</span>
+          <h3>Prompt structure linter</h3>
+          <p>Checks that a prompt has a subject, a style, lighting, framing and a sane length before you send it to the generator.</p>
+        </article>
+        <article class="card">
+          <span class="pill">Export</span>
+          <h3>Export prompt packs</h3>
+          <p>Save consistent prompt + parameter packs so a whole series shares one look instead of drifting shot to shot.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" style="padding-top:22px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Live demo · prompt builder</div>
+        <h2>Compose a prompt, see the frame</h2>
+        <p>Edit the subject or switch a ratio. The canvas, the CLI output line and the linter update together.</p>
+      </div>
+      <div class="builder">
+        <div class="panel">
+          <h3>Prompt inputs <span>step 1</span></h3>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" type="text" value="a ceramic coffee cup on a linen table" maxlength="90" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="style">Style</label>
+            <select id="style">
+              <option value="product photo" selected>product photo</option>
+              <option value="editorial photo">editorial photo</option>
+              <option value="3D render">3D render</option>
+              <option value="flat illustration">flat illustration</option>
+              <option value="anime key visual">anime key visual</option>
+              <option value="watercolor painting">watercolor painting</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="lighting">Lighting</label>
+              <select id="lighting">
+                <option value="soft studio light" selected>soft studio light</option>
+                <option value="golden hour backlight">golden hour backlight</option>
+                <option value="neon rim light">neon rim light</option>
+                <option value="overcast window light">overcast window light</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lens">Lens</label>
+              <select id="lens">
+                <option value="50mm" selected>50mm</option>
+                <option value="85mm macro">85mm macro</option>
+                <option value="24mm wide">24mm wide</option>
+                <option value="100mm telephoto">100mm telephoto</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="mood">Mood</label>
+            <select id="mood">
+              <option value="minimal" selected>minimal</option>
+              <option value="cinematic">cinematic</option>
+              <option value="playful">playful</option>
+              <option value="editorial">editorial</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Aspect ratio</label>
+            <div class="ratios" id="ratios" role="group" aria-label="Aspect ratio presets"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Live preview <span>step 2</span></h3>
+          <div class="preview-canvas" id="preview" style="aspect-ratio:16/9">
+            <span class="pc-label" id="pc-style">product photo</span>
+            <span class="pc-dims" id="pc-dims">1344 × 768</span>
+          </div>
+          <div class="cli-line" id="cli-line" aria-live="polite"></div>
+          <div class="prompt-box" id="prompt-out" aria-live="polite"></div>
+          <div class="checks" id="checks"></div>
+          <div class="actions">
+            <button class="btn btn-primary" id="copy-prompt" type="button" style="padding:10px 16px">Copy prompt</button>
+            <button class="btn btn-ghost" id="copy-pack" type="button" style="padding:10px 16px">Copy prompt pack (JSON)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="eco" id="eco">
+        <div class="eco-head">
+          <h3>Ecosystem snapshot · <span class="mono">data/ai-image.csv</span> · <span id="eco-count">5</span> projects</h3>
+          <div class="eco-tools">
+            <input id="eco-filter" type="search" placeholder="Filter projects…" aria-label="Filter ecosystem projects">
+            <select id="eco-sort" aria-label="Sort ecosystem projects">
+              <option value="stars">Sort: stars</option>
+              <option value="name">Sort: name</option>
+            </select>
+          </div>
+        </div>
+        <div id="eco-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:22px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>Prompt craft, answered</h2>
+      </div>
+      <div class="faq">
+        <details open><summary>What is an AI image prompt?</summary><p>It is the text description plus parameters — aspect ratio, style, lighting — that steer an image model. A structured prompt beats a bag of adjectives because every slot has a job.</p></details>
+        <details><summary>Do you call an image API?</summary><p>No. AI Image only builds prompts and presets; it never sends a request to a generator, so it works offline and costs nothing per run.</p></details>
+        <details><summary>Which aspect ratios are supported?</summary><p>1:1 → 1024×1024, 16:9 → 1344×768, 4:5 → 1024×1280 and 9:16 → 768×1344. The same presets power the live canvas above.</p></details>
+        <details><summary>How does the linter score a prompt?</summary><p>Five binary checks: non-empty subject, chosen style, lighting present, framing (lens + mood) present, and word count between 8 and 45. All five green means the prompt is ready to export.</p></details>
+        <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 AI Image · <a href="https://github.com/bharinosha/ai-image" target="_blank" rel="noopener">github.com/bharinosha/ai-image</a></span>
+    <span>Educational use only. Not investment advice.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="repo-data">
+[{"name":"taste-skill","stars":131000,"tag":"ai image"},{"name":"open-design","stars":112000,"tag":"ai image"},{"name":"PaddleOCR","stars":94000,"tag":"ai image"},{"name":"upscayl","stars":54000,"tag":"ai image"},{"name":"Deep-Live-Cam","stars":99000,"tag":"ai image"}]
+</script>
+<script>
+(function(){
+  'use strict';
+  var REPOS = JSON.parse(document.getElementById('repo-data').textContent);
+  var $ = function(id){ return document.getElementById(id); };
+  var RATIOS = [
+    {id:'1:1',  w:1024, h:1024},
+    {id:'16:9', w:1344, h:768},
+    {id:'4:5',  w:1024, h:1280},
+    {id:'9:16', w:768,  h:1344}
+  ];
+  var STYLE_BG = {
+    'product photo':'radial-gradient(120% 100% at 20% 15%,#ffb0cd 0%,#c77bf0 48%,#2a1638 100%)',
+    'editorial photo':'linear-gradient(135deg,#ff9e7a 0%,#ff5c9e 45%,#3a1b46 100%)',
+    '3D render':'radial-gradient(110% 110% at 70% 20%,#b8a4ff 0%,#6f7bff 45%,#1c1440 100%)',
+    'flat illustration':'linear-gradient(135deg,#ffd166 0%,#ff7ab0 50%,#7a5cff 100%)',
+    'anime key visual':'linear-gradient(160deg,#7ee8fa 0%,#a67bff 50%,#2a1638 100%)',
+    'watercolor painting':'radial-gradient(120% 100% at 30% 20%,#ffc8dd 0%,#bde0fe 55%,#46325c 100%)'
+  };
+  var state = {ratio:'16:9'};
+
+  var timer = null;
+  function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(timer); timer = setTimeout(function(){ t.classList.remove('show'); }, 1900); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function copyText(text, ok){
+    function fb(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast(ok); }).catch(fb); else fb();
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var v = el.getAttribute('data-copy');
+      copyText(v, el.classList.contains('discord') ? 'Discord copied: ' + v : 'Copied to clipboard');
+    });
+  });
+
+  function ratioOf(id){ return RATIOS.filter(function(r){ return r.id === id; })[0]; }
+  function buildPack(){
+    var subject = $('subject').value.trim();
+    var style = $('style').value;
+    var lighting = $('lighting').value;
+    var lens = $('lens').value;
+    var mood = $('mood').value;
+    var r = ratioOf(state.ratio);
+    var prompt = style + ' of ' + (subject || 'an unnamed subject') + ', ' + lighting + ', shot on a ' + lens + ' lens, ' + mood + ' mood, high detail, balanced composition';
+    var words = prompt.split(/\s+/).filter(Boolean).length;
+    var tokens = Math.round(words * 1.35);
+    var checks = [
+      {ok: subject.length > 0, label:'Subject is present (' + subject.split(/\s+/).filter(Boolean).length + ' words)'},
+      {ok: style.length > 0, label:'Style slot filled: ' + style},
+      {ok: lighting.length > 0, label:'Lighting slot filled: ' + lighting},
+      {ok: lens.length > 0 && mood.length > 0, label:'Framing: ' + lens + ' lens · ' + mood + ' mood'},
+      {ok: words >= 8 && words <= 45, label:'Prompt length: ' + words + ' words (target 8–45)'}
+    ];
+    return {subject:subject, style:style, lighting:lighting, lens:lens, mood:mood, ratio:r.id, width:r.w, height:r.h, prompt:prompt, tokens:tokens, checks:checks};
+  }
+  function render(){
+    var p = buildPack();
+    var r = ratioOf(state.ratio);
+    $('preview').style.aspectRatio = r.w + ' / ' + r.h;
+    $('preview').style.background = STYLE_BG[p.style] || STYLE_BG['product photo'];
+    $('pc-style').textContent = p.style + ' · ' + p.mood;
+    $('pc-dims').textContent = r.w + ' × ' + r.h;
+    $('cli-line').textContent = p.ratio + ' → ' + p.width + 'x' + p.height + ' | style: ' + p.style + ' | tokens: ' + p.tokens;
+    $('prompt-out').textContent = p.prompt;
+    var passed = p.checks.filter(function(c){ return c.ok; }).length;
+    $('checks').innerHTML = p.checks.map(function(c){
+      return '<div class="check' + (c.ok ? ' ok' : '') + '"><i>✓</i>' + esc(c.label) + '</div>';
+    }).join('') + '<div class="check ok" style="font-family:var(--mono);font-size:11px"><i>✓</i>linter: ' + passed + '/' + p.checks.length + ' checks passed</div>';
+    window.__pack = p;
+  }
+  $('ratios').innerHTML = RATIOS.map(function(r){
+    return '<button type="button" class="ratio' + (r.id === state.ratio ? ' on' : '') + '" data-ratio="' + r.id + '"><b>' + r.id + '</b>' + r.w + '×' + r.h + '</button>';
+  }).join('');
+  $('ratios').querySelectorAll('.ratio').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.ratio = b.getAttribute('data-ratio');
+      $('ratios').querySelectorAll('.ratio').forEach(function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  ['subject','style','lighting','lens','mood'].forEach(function(id){
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+  $('copy-prompt').addEventListener('click', function(){ copyText($('prompt-out').textContent, 'Prompt copied'); });
+  $('copy-pack').addEventListener('click', function(){
+    var p = window.__pack;
+    var pack = {subject:p.subject, style:p.style, lighting:p.lighting, lens:p.lens, mood:p.mood, ratio:p.ratio, width:p.width, height:p.height, prompt:p.prompt, tokens:p.tokens};
+    copyText(JSON.stringify(pack, null, 2), 'Prompt pack JSON copied');
+  });
+
+  /* ecosystem */
+  function renderEco(){
+    var q = $('eco-filter').value.trim().toLowerCase();
+    var sort = $('eco-sort').value;
+    var rows = REPOS.filter(function(r){ return r.name.toLowerCase().indexOf(q) !== -1 || r.tag.indexOf(q) !== -1; });
+    rows.sort(function(a,b){ return sort === 'name' ? a.name.localeCompare(b.name) : b.stars - a.stars; });
+    var max = Math.max.apply(null, REPOS.map(function(r){ return r.stars; }));
+    var box = $('eco-list'); $('eco-count').textContent = rows.length;
+    if (!rows.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 0">No projects match “' + esc(q) + '”.</p>'; return; }
+    box.innerHTML = rows.map(function(r){
+      return '<div class="eco-row">' +
+        '<span class="eco-name" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+        '<span class="eco-bar"><i style="width:' + Math.max(4, Math.round(r.stars / max * 100)) + '%"></i></span>' +
+        '<span class="eco-stars">★ ' + r.stars.toLocaleString('en-US') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  $('eco-filter').addEventListener('input', renderEco);
+  $('eco-sort').addEventListener('change', renderEco);
+
+  render();
+  renderEco();
+})();
+</script>
+<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
+</body>
+</html>
