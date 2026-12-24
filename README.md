@@ -12,50 +12,29 @@
 
 ---
 
-## What it does
+## What it is
 
-- Aspect ratio presets (1:1, 16:9, 4:5, 9:16)
-- Prompt structure linter
-- Export prompt packs
+**Free and open-source AI image prompt toolkit** — build sharper prompts and upscale the results.
+
+Most people lose quality in two places: the prompt and the post-process. This project covers both — a prompt builder (subject, style, lighting, composition, camera), model presets for popular generators, and a guide to upscaling and enhancing low-resolution images with AI.
+
+## What's inside
+
+- Prompt builder — subject / style / lighting / composition / camera
+- Model presets — SDXL, Flux, Midjourney, DALL·E
+- Upscaling guide — Real-ESRGAN, Upscayl and other open-source upscalers
+- Batch settings for repetitive generations
 
 ## Quick start
 
 ```bash
 git clone https://github.com/bharinosha/ai-image
 cd ai-image
-pip install -r requirements.txt
-python -m ai_image prompt --subject "product photo" --ratio 16:9
+python -m ai_image --help
 ```
-
-## Sample output
-
-```text
-16:9 → 1344x768 | style: product photo | tokens: 42
-```
-
-## Ecosystem
-
-Top open-source projects in this space (bundled snapshot): taste-skill (131,000★), open-design (112,000★), PaddleOCR (94,000★), upscayl (54,000★), Deep-Live-Cam (99,000★)
 
 ## FAQ
 
-**What is an AI image prompt?** — The text description + params that guide an image model.
-**Do you call an image API?** — No — it builds prompts and presets only.
-**Is this investment advice?** — No. Educational use only.
-
-## Citation
-
-```bibtex
-@software{ai_image,
-  title = {AI Image},
-  author = {bharinosha},
-  year = {2026},
-  url = {https://github.com/bharinosha/ai-image}
-}
-```
-
-Code: https://github.com/bharinosha/ai-image
-
-## Disclaimer
-
-Educational and informational use only.
+**Does it generate images?** — It builds prompts and upscaling recipes; generation happens in your chosen model.
+**Is it free?** — Yes — MIT, and it runs locally.
+**Which models does it support?** — Presets for the main open and hosted generators; custom presets are easy to add.
