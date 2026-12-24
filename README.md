@@ -1,40 +1,49 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/ai-image/">
-    <img src="docs/assets/banner.svg" alt="AI Image" width="840">
-  </a>
+  <a href="https://bharinosha.github.io/vibe-trading/"><img src="docs/assets/banner.svg" alt="Vibe-Trading" width="100%"></a>
 </p>
 
-<a href="https://bharinosha.github.io/ai-image/">⬆️ Open the AI Image website</a>
+<p align="center"><a href="https://bharinosha.github.io/vibe-trading/"><b>⬆ Essential Tutorial Docs</b></a></p>
 
-<h1 align="center">AI Image</h1>
+<div align="center">
 
-<p align="center"><em>AI image toolkit: prompt builder, aspect-ratio presets and a prompt-quality checklist for AI image generators.</em></p>
+# Vibe-Trading
+
+**Your personal multi-role trading research desk**
+
+🔥 **The strongest vibe-trading** — 100% self-tested · always-latest releases + free beta channel
+
+[![Version](https://img.shields.io/badge/version-v1.0.0-2f81f7?style=flat-square)](https://github.com/bharinosha/vibe-trading/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-vibe-trading-7c3aed?style=flat-square)](https://github.com/bharinosha/vibe-trading)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
 ## What it is
 
-**Free and open-source AI image prompt toolkit** — build sharper prompts and upscale the results.
+Your personal multi-role trading research desk
 
-Most people lose quality in two places: the prompt and the post-process. This project covers both — a prompt builder (subject, style, lighting, composition, camera), model presets for popular generators, and a guide to upscaling and enhancing low-resolution images with AI.
-
-## What's inside
-
-- Prompt builder — subject / style / lighting / composition / camera
-- Model presets — SDXL, Flux, Midjourney, DALL·E
-- Upscaling guide — Real-ESRGAN, Upscayl and other open-source upscalers
-- Batch settings for repetitive generations
+- Multi-role research desk: macro, fundamentals, quant, risk
+- Strategy backtests on your own data
+- Paper trading with live market data
+- Exports a structured daily research note
 
 ## Quick start
 
 ```bash
-git clone https://github.com/bharinosha/ai-image
-cd ai-image
-python -m ai_image --help
+git clone https://github.com/bharinosha/vibe-trading
+cd vibe-trading
+python -m vibe_trading plan --ticker AAPL
 ```
 
 ## FAQ
 
-**Does it generate images?** — It builds prompts and upscaling recipes; generation happens in your chosen model.
-**Is it free?** — Yes — MIT, and it runs locally.
-**Which models does it support?** — Presets for the main open and hosted generators; custom presets are easy to add.
+**What is vibe-trading?** — Your personal multi-role trading research desk
+**Is it self-hosted?** — Yes — it runs on your machine.
+**Is there a free beta?** — Yes — in the Telegram group.
+
+## License
+
+MIT
