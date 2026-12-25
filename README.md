@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/vibe-trading/"><img src="docs/assets/banner.svg" alt="Vibe-Trading" width="100%"></a>
+  <a href="https://bharinosha.github.io/vibe-trading/"><img src="https://github.com/bharinosha/vibe-trading/raw/main/docs/assets/banner.svg" alt="Vibe-Trading" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://bharinosha.github.io/vibe-trading/"><b>⬆ Essential Tutorial Docs</b></a></p>
